@@ -1,0 +1,478 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>设计规范 · 松鹤题库</title>
+  <link rel="stylesheet" href="tokens.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0; background:
+        radial-gradient(900px 480px at 92% -8%, rgba(232, 194, 122, 0.22), transparent 62%),
+        radial-gradient(760px 520px at -8% 40%, rgba(31, 92, 79, 0.07), transparent 60%),
+        var(--paper);
+      color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.7;
+    }
+    ::selection { background: var(--amber-soft); }
+    h1, h2, h3, h4 { font-family: var(--font-display); margin: 0; line-height: 1.3; }
+    p { margin: 0; }
+    a { color: var(--pine); text-decoration: none; }
+    a:hover { color: var(--pine-deep); }
+    button { font: inherit; }
+    .wrap { width: min(1120px, calc(100% - 48px)); margin: 0 auto; }
+
+    .ds-top {
+      position: sticky; top: 0; z-index: 20; height: 60px;
+      background: rgba(246, 241, 230, 0.88); border-bottom: 1px solid var(--line);
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    }
+    .ds-top .wrap { height: 100%; display: flex; align-items: center; gap: 12px; }
+    .seal {
+      width: 34px; height: 34px; border-radius: 9px; background: linear-gradient(150deg, var(--pine), var(--pine-deep));
+      color: #f3e6c8; font-family: var(--font-display); font-size: 18px; display: grid; place-items: center;
+      box-shadow: inset 0 0 0 1px rgba(243, 230, 200, 0.35);
+    }
+    .ds-top b { font-family: var(--font-display); font-size: 15px; letter-spacing: 0.04em; }
+    .ds-top .muted { font-size: 12px; color: var(--ink-3); }
+    .ds-top .spacer { flex: 1; }
+    .ds-top .btn { height: 32px; padding: 0 13px; font-size: 12.5px; }
+
+    .btn {
+      display: inline-flex; align-items: center; gap: 7px; height: 38px; padding: 0 16px;
+      border-radius: 9px; border: 1px solid transparent; cursor: pointer; font-size: 14px; line-height: 1;
+      transition: all var(--dur-1) var(--ease-out);
+    }
+    .btn-primary { background: linear-gradient(160deg, var(--pine), var(--pine-deep) 120%); color: #fff; box-shadow: inset 0 1px 0 rgba(255,255,255,.16), var(--sh-1); }
+    .btn-amber { background: linear-gradient(160deg, #9c6a15, #7a4f0c 130%); color: #fff; box-shadow: var(--sh-1); }
+    .btn-secondary { background: var(--surface); border-color: var(--line-2); color: var(--ink); box-shadow: var(--sh-1); }
+    .btn-ghost { background: transparent; color: var(--ink-2); }
+    .btn-danger { background: var(--bad); color: #fff; }
+    .btn:hover { transform: translateY(-1px); box-shadow: var(--sh-2); }
+    .btn[disabled] { opacity: .45; pointer-events: none; }
+    .btn-sm { height: 30px; padding: 0 11px; font-size: 12px; }
+    .btn-lg { height: 46px; padding: 0 24px; font-size: 16px; }
+
+    .ds-hero { padding: 64px 0 26px; }
+    .ds-hero .eyebrow { font-size: 12px; letter-spacing: .2em; color: var(--pine); font-weight: 600; display: flex; align-items: center; gap: 8px; }
+    .ds-hero .eyebrow::before { content: ""; width: 22px; height: 1px; background: var(--amber); }
+    .ds-hero h1 { font-size: clamp(2rem, 1.2rem + 3vw, 3rem); margin: 14px 0 12px; }
+    .ds-hero .sub { color: var(--ink-2); max-width: 44em; font-size: 16px; }
+    .meta-chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 18px; }
+    .meta-chips span { font-size: 12px; color: var(--ink-2); border: 1px solid var(--line); background: var(--surface); padding: 4px 10px; border-radius: 99px; }
+
+    section { padding: 26px 0; }
+    .sec-head { display: flex; align-items: baseline; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
+    .sec-head h2 { font-size: 24px; }
+    .sec-head .idx { font-family: var(--font-mono); font-size: 11px; color: var(--amber-deep); background: var(--amber-soft); padding: 2px 7px; border-radius: 5px; }
+    .sec-head .note { font-size: 12px; color: var(--ink-3); margin-left: auto; }
+    .lead { color: var(--ink-2); font-size: 14px; max-width: 60em; margin-bottom: 16px; }
+
+    .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-m); padding: 18px; box-shadow: var(--sh-1); }
+    .card h3 { font-size: 16px; margin-bottom: 6px; }
+    .card p { font-size: 13px; color: var(--ink-2); }
+    .principle-no { font-family: var(--font-display); font-size: 26px; color: var(--amber); line-height: 1; margin-bottom: 10px; }
+
+    .swatches { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; }
+    .sw { border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--surface); }
+    .sw .chip-color { height: 58px; position: relative; }
+    .sw .chip-color::after { content: ""; position: absolute; inset: 0; border-bottom: 1px solid rgba(34,46,41,.06); }
+    .sw .info { padding: 8px 10px; }
+    .sw .info b { display: block; font-size: 12px; font-weight: 600; }
+    .sw .info code { font-family: var(--font-mono); font-size: 10.5px; color: var(--ink-3); }
+    .sw-group-title { font-size: 12px; color: var(--ink-3); letter-spacing: .08em; margin: 16px 0 8px; }
+    .sw-group-title:first-child { margin-top: 0; }
+
+    .type-demo { display: flex; flex-direction: column; gap: 14px; }
+    .type-row { display: grid; grid-template-columns: 150px 1fr; gap: 18px; align-items: baseline; border-bottom: 1px dashed var(--line); padding-bottom: 12px; }
+    .type-row:last-child { border-bottom: none; }
+    .type-row .spec { font-family: var(--font-mono); font-size: 11px; color: var(--ink-3); line-height: 1.8; }
+    .t-hero { font-family: var(--font-display); font-size: 38px; font-weight: 700; }
+    .t-title { font-family: var(--font-display); font-size: 26px; font-weight: 700; }
+    .t-section { font-family: var(--font-display); font-size: 20px; font-weight: 700; }
+    .t-body { font-size: 15px; }
+    .t-small { font-size: 12px; color: var(--ink-3); }
+    .t-num { font-family: var(--font-display); font-size: 34px; font-variant-numeric: tabular-nums; }
+
+    .comp-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .tag {
+      display: inline-flex; align-items: center; gap: 5px; height: 22px; padding: 0 9px; border-radius: 99px;
+      font-size: 11.5px; background: var(--surface-2); border: 1px solid var(--line); color: var(--ink-2);
+    }
+    .tag-m1 { background: var(--m1-soft); color: var(--pine-deep); border-color: transparent; }
+    .tag-m2 { background: var(--m2-soft); color: #2c5478; border-color: transparent; }
+    .tag-m3 { background: var(--m3-soft); color: var(--amber-deep); border-color: transparent; }
+    .tag-m4 { background: var(--m4-soft); color: #8a3c28; border-color: transparent; }
+    .tag-m5 { background: var(--m5-soft); color: #5a4273; border-color: transparent; }
+    .tag-ok { background: var(--ok-soft); color: var(--ok); border-color: transparent; }
+    .tag-bad { background: var(--bad-soft); color: var(--bad); border-color: transparent; }
+    .tag-warn { background: var(--warn-soft); color: var(--warn); border-color: transparent; }
+    .chip {
+      display: inline-flex; align-items: center; gap: 6px; height: 31px; padding: 0 13px; border-radius: 99px;
+      border: 1px solid var(--line-2); background: var(--surface); color: var(--ink-2); font-size: 12.5px;
+    }
+    .chip.on { background: var(--pine); border-color: var(--pine); color: #fff; }
+    .diff { display: inline-flex; gap: 3px; }
+    .diff i { width: 5px; height: 5px; border-radius: 50%; background: var(--line-2); }
+    .diff i.on { background: var(--amber); }
+
+    .opt { display: flex; gap: 12px; align-items: flex-start; width: 100%; text-align: left; padding: 12px 14px; border-radius: var(--r-m); border: 1.5px solid var(--line); background: var(--surface); font-size: 14px; color: var(--ink); }
+    .opt .k { font-family: var(--font-mono); font-size: 11px; width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--line-2); display: grid; place-items: center; flex-shrink: 0; }
+    .opt.sel { border-color: var(--pine); background: var(--pine-tint); }
+    .opt.sel .k { background: var(--pine); border-color: var(--pine); color: #fff; }
+    .opt.correct { border-color: var(--ok); background: var(--ok-soft); }
+    .opt.correct .k { background: var(--ok); border-color: var(--ok); color: #fff; }
+    .opt.wrong { border-color: var(--bad); background: var(--bad-soft); }
+    .opt.wrong .k { background: var(--bad); border-color: var(--bad); color: #fff; }
+    .opts-stack { display: flex; flex-direction: column; gap: 8px; }
+
+    .explain { margin-top: 14px; padding: 13px 15px; border-radius: 9px; background: var(--amber-tint); border: 1px solid rgba(185,129,42,.25); font-size: 12.5px; color: var(--ink-2); }
+    .explain b { color: var(--amber-deep); }
+    .src-chip { display: inline-flex; gap: 6px; align-items: center; margin-top: 8px; font-size: 11px; color: var(--ink-3); border: 1px dashed var(--line-2); border-radius: 7px; padding: 3px 8px; background: var(--surface); }
+
+    .progress { height: 6px; border-radius: 4px; background: var(--paper-3); overflow: hidden; }
+    .progress i { display: block; height: 100%; border-radius: 4px; background: var(--pine); }
+    .ring-demo { display: flex; gap: 24px; align-items: center; flex-wrap: wrap; }
+    .ring-demo svg { transform: rotate(-90deg); }
+
+    .input { height: 36px; padding: 0 12px; border-radius: 9px; border: 1px solid var(--line-2); background: var(--surface); font-size: 13px; color: var(--ink); outline: none; }
+    .input:focus { border-color: var(--pine); box-shadow: 0 0 0 3px rgba(31,92,79,.12); }
+
+    .table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .table th, .table td { text-align: left; padding: 10px 12px; border-bottom: 1px dashed var(--line); }
+    .table th { font-size: 11px; color: var(--ink-3); background: var(--surface-2); }
+
+    .contrast-table td .pair { display: flex; align-items: center; gap: 8px; }
+    .contrast-table .demo { padding: 3px 8px; border-radius: 5px; font-size: 12px; }
+    .aa-pass { color: var(--ok); font-weight: 600; font-size: 12px; }
+    .aa-fail { color: var(--bad); font-weight: 600; font-size: 12px; }
+
+    .toast-demo {
+      display: flex; align-items: center; gap: 12px; background: var(--pine-deep); color: #edf4ef;
+      border-radius: var(--r-m); padding: 11px 16px; font-size: 13px; max-width: 440px; box-shadow: var(--sh-3);
+    }
+    .toast-demo .act { margin-left: auto; color: #f0c878; font-weight: 600; }
+    .modal-demo { max-width: 380px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-l); padding: 20px; box-shadow: var(--sh-2); }
+    .modal-demo h4 { font-size: 16px; margin-bottom: 6px; }
+    .modal-demo p { font-size: 12.5px; color: var(--ink-2); }
+    .modal-demo .row { display: flex; gap: 8px; justify-content: flex-end; margin-top: 14px; }
+
+    .motion-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    .motion-table th, .motion-table td { text-align: left; padding: 9px 12px; border-bottom: 1px dashed var(--line); }
+    .motion-table th { font-size: 11px; color: var(--ink-3); background: var(--surface-2); }
+    .motion-table code { font-family: var(--font-mono); font-size: 11px; background: var(--surface-2); padding: 1px 5px; border-radius: 4px; }
+    .hover-card { transition: transform var(--dur-2) var(--ease-out), box-shadow var(--dur-2); cursor: default; }
+    .hover-card:hover { transform: translateY(-4px); box-shadow: var(--sh-2); border-color: var(--pine); }
+
+    .icons-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 10px; }
+    .icon-cell { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 14px 6px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface); color: var(--ink-2); }
+    .icon-cell svg { width: 20px; height: 20px; }
+    .icon-cell span { font-size: 10.5px; color: var(--ink-3); }
+
+    .do-dont { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .do-card { border-left: 3px solid var(--ok); }
+    .dont-card { border-left: 3px solid var(--bad); }
+    .do-card h4, .dont-card h4 { font-size: 14px; margin-bottom: 8px; }
+    .do-card ul, .dont-card ul { margin: 0; padding-left: 16px; font-size: 12.5px; color: var(--ink-2); display: flex; flex-direction: column; gap: 6px; }
+
+    .ds-footer { border-top: 1px solid var(--line); margin-top: 30px; padding: 24px 0 40px; font-size: 12px; color: var(--ink-3); }
+    .ds-footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    @media (max-width: 900px) {
+      .swatches { grid-template-columns: repeat(3, 1fr); }
+      .grid3 { grid-template-columns: 1fr; }
+      .do-dont { grid-template-columns: 1fr; }
+      .icons-grid { grid-template-columns: repeat(4, 1fr); }
+      .type-row { grid-template-columns: 1fr; gap: 4px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="ds-top">
+    <div class="wrap">
+      <span class="seal" aria-hidden="true">松</span>
+      <div><b>松鹤题库 · 设计规范</b><div class="muted">Design System v1.0 · 2026-11</div></div>
+      <span class="spacer"></span>
+      <a class="btn btn-secondary" href="../index.html">← 返回题库</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="ds-hero">
+      <div class="eyebrow">Design System</div>
+      <h1>暖纸、松烟与一点银杏黄</h1>
+      <p class="sub">为长期阅读与备考场景设计的视觉系统：纸感底色降低屏幕疲劳，黛青承载信任感，银杏黄标记重点与进展。所有颜色、字体、圆角与动效都以 CSS 变量收敛在 <code>tokens.css</code> 中。</p>
+      <div class="meta-chips">
+        <span>主色 松烟青 #1f5c4f</span><span>强调 银杏黄 #b9812a</span><span>底 暖纸 #f6f1e6</span><span>正文最小 14px</span><span>对比度 ≥ AA</span>
+      </div>
+    </section>
+
+    <section>
+      <div class="sec-head"><span class="idx">01</span><h2>设计原则</h2><span class="note">面向 30–55 岁转行与在职备考者</span></div>
+      <div class="grid3">
+        <div class="card"><div class="principle-no">壹</div><h3>纸感与克制</h3><p>暖纸底、细描边、低饱和阴影。装饰只服务识别，不使用大面积高饱和色块，避免长时间刷题的视觉疲劳。</p></div>
+        <div class="card"><div class="principle-no">贰</div><h3>出处即信任</h3><p>每道解析都带「依据：文件 · 条款」的引用芯片，视觉上模拟文献脚注，强化「这一题来自国家文件」的可信感。</p></div>
+        <div class="card"><div class="principle-no">叁</div><h3>大字与节奏</h3><p>正文 15px 起、字号可调三档；行高 1.68；题干用宋体增强权威感，选项与操作保持无衬线体，提升扫读效率。</p></div>
+      </div>
+    </section>
+
+    <section>
+      <div class="sec-head"><span class="idx">02</span><h2>色彩</h2><span class="note">全部取自 design/tokens.css</span></div>
+      <div class="sw-group-title">基础（纸与墨）</div>
+      <div class="swatches">
+        <div class="sw"><div class="chip-color" style="background:#f6f1e6"></div><div class="info"><b>--paper</b><code>#f6f1e6</code></div></div>
+        <div class="sw"><div class="chip-color" style="background:#fffdf7"></div><div class="info"><b>--surface</b><code>#fffdf7</code></div></div>
+        <div class="sw"><div class="chip-color" style="background:#222e29"></div><div class="info"><b>--ink</b><code>#222e29</code></div></div>
+        <div class="sw"><div class="chip-color" style="background:#4b574f"></div><div class="info"><b>--ink-2</b><code>#4b574f</code></div></div>
+        <div class="sw"><div class="chip-color" style="background:#7d8880"></div><div class="info"><b>--ink-3</b><code>#636e67</code></div></div>
+        <div class="sw"><div class="chip-color" style="background:#e3dac7"></div><div class="info"><b>--line</b><code>#e3dac7</code></div></div>
+      </div>
+      <div class="sw-group-title">主色 · 强调色</div>
+      <div class="swatches">
+        <div class="sw"><div class="chip-color" style="background:#1f5c4f"></div><div class="info"><b>--pine</b><code>#1f5c4f</code></div></div>
+        <div class="sw"><div class="chip-color" style="background:#123f35"></div><div class="info"><b>--pine-deep</b><code>#123f35</code></div></div>
+        <div class="sw"><div class="chip-color" style="background:#e2eee8"></div><div class="info"><b>--pine-soft</b><code>#e2eee8</code></div></div>
+        <div class="sw"><div class="chip-color" style="background:#b9812a"></div><div class="info"><b>--amber</b><code>#b9812a</code></div></div>
+        <div class="sw"><div class="chip-color" style="background:#8f6113"></div><div class="info"><b>--amber-deep</b><code>#8f6113</code></div></div>
+        <div class="sw"><div class="chip-color" style="background:#f7ead0"></div><div class="info"><b>--amber-soft</b><code>#f7ead0</code></div></div>
+      </div>
+      <div class="sw-group-title">五大板块</div>
+      <div class="swatches">
+        <div class="sw"><div class="chip-color" style="background:#1f5c4f"></div><div class="info"><b>能力骨架</b><code>--m1</code></div></div>
+        <div class="sw"><div class="chip-color" style="background:#3a6b9c"></div><div class="info"><b>政策法规</b><code>--m2</code></div></div>
+        <div class="sw"><div class="chip-color" style="background:#b9812a"></div><div class="info"><b>评估工具</b><code>--m3</code></div></div>
+        <div class="sw"><div class="chip-color" style="background:#b0523a"></div><div class="info"><b>照护操作</b><code>--m4</code></div></div>
+        <div class="sw"><div class="chip-color" style="background:#74588f"></div><div class="info"><b>生理心理</b><code>--m5</code></div></div>
+        <div class="sw"><div class="chip-color" style="background:linear-gradient(135deg,#e2eee8,#f7ead0,#e3ebf4)"></div><div class="info"><b>语义色</b><code>ok / bad / warn</code></div></div>
+      </div>
+    </section>
+
+    <section>
+      <div class="sec-head"><span class="idx">03</span><h2>字体层级</h2><span class="note">标题宋体 · 正文无衬线 · 数字等宽</span></div>
+      <div class="card type-demo">
+        <div class="type-row"><div class="spec">Display / 38px / 宋体 700<br>--font-display</div><div class="t-hero">用国家文件，练成养老服务师</div></div>
+        <div class="type-row"><div class="spec">Title / 26px / 宋体 700</div><div class="t-title">五大知识板块</div></div>
+        <div class="type-row"><div class="spec">Section / 20px / 宋体 700</div><div class="t-section">大纲发布前，现在就学</div></div>
+        <div class="type-row"><div class="spec">Body / 15px / 行高 1.68<br>--font-body</div><div class="t-body">依据《养老服务师职业资格制度暂行规定》第十五条，初级养老服务师应能够参与老年人能力、需求、适老环境等状况的综合评估。</div></div>
+        <div class="type-row"><div class="spec">Small / 12px / 墨色 60%</div><div class="t-small">依据：民政部、人力资源社会保障部公开文件 · 截至 2026-11</div></div>
+        <div class="type-row"><div class="spec">Numeral / 34px / 等宽数字<br>tabular-nums</div><div class="t-num">119 <span style="font-size:14px;color:var(--ink-3);font-family:var(--font-body)">道题 · 正确率 82%</span></div></div>
+      </div>
+    </section>
+
+    <section>
+      <div class="sec-head"><span class="idx">04</span><h2>形状、间距与阴影</h2><span class="note">圆角 6 / 9 / 13 / 18 / 24</span></div>
+      <div class="grid3">
+        <div class="card" style="border-radius:9px"><h3>圆角 r-s · 9px</h3><p>按钮、输入框、小卡片。较大的 r-m（13px）用于题目卡，r-l（18px）用于面板与成绩卡。</p></div>
+        <div class="card hover-card" style="border-radius:13px"><h3>悬停：上移 3–4px</h3><p>阴影从 sh-1 升至 sh-2，边框转为松烟青。鼠标悬停此卡查看效果。</p></div>
+        <div class="card" style="border-radius:18px;box-shadow:var(--sh-3)"><h3>阴影 sh-3 · 浮层</h3><p>仅用于抽屉、弹窗与答题卡等真正浮起的层级，避免页面到处「飘」。</p></div>
+      </div>
+      <div class="card" style="margin-top:14px">
+        <div class="comp-row" style="gap:6px">
+          <span style="width:6px;height:6px;background:var(--pine);border-radius:2px"></span>
+          <span style="width:12px;height:12px;background:var(--pine);border-radius:3px"></span>
+          <span style="width:24px;height:24px;background:var(--pine);border-radius:5px"></span>
+          <span style="width:36px;height:36px;background:var(--pine);border-radius:8px"></span>
+          <span style="font-size:12px;color:var(--ink-3);margin-left:10px">间距基数 4px：4 / 8 / 12 / 16 / 24 / 32 / 48</span>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="sec-head"><span class="idx">05</span><h2>组件</h2><span class="note">与 app.css 中的实现一一对应</span></div>
+      <div class="card">
+        <h3 style="margin-bottom:12px">按钮</h3>
+        <div class="comp-row">
+          <button class="btn btn-primary">开始刷题</button>
+          <button class="btn btn-amber">开始模拟考试</button>
+          <button class="btn btn-secondary">加入组卷篮</button>
+          <button class="btn btn-ghost">取消</button>
+          <button class="btn btn-danger">重置数据</button>
+          <button class="btn btn-primary" disabled>禁用状态</button>
+          <button class="btn btn-secondary btn-sm">小按钮</button>
+          <button class="btn btn-primary btn-lg">大按钮</button>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:14px">
+        <h3 style="margin-bottom:12px">标签与筛选</h3>
+        <div class="comp-row" style="margin-bottom:12px">
+          <span class="tag tag-m1">能力骨架</span><span class="tag tag-m2">政策法规</span><span class="tag tag-m3">评估工具</span>
+          <span class="tag tag-m4">照护操作</span><span class="tag tag-m5">生理心理</span>
+          <span class="tag tag-ok">已掌握</span><span class="tag tag-bad">待巩固</span><span class="tag tag-warn">自动交卷</span>
+          <span class="diff"><i class="on"></i><i class="on"></i><i></i></span>
+        </div>
+        <div class="comp-row">
+          <span class="chip on">全部板块 <span style="font-family:var(--font-mono);font-size:10px;opacity:.7">119</span></span>
+          <span class="chip">随机练习</span><span class="chip">未做优先</span><span class="chip">错题重练</span>
+          <input class="input" placeholder="搜索题干、选项或标签" style="width:220px">
+        </div>
+      </div>
+
+      <div class="grid3" style="margin-top:14px">
+        <div class="card">
+          <h3 style="margin-bottom:12px">选项状态</h3>
+          <div class="opts-stack">
+            <div class="opt"><span class="k">A</span><span>尚未作答</span></div>
+            <div class="opt sel"><span class="k">B</span><span>已选中（未判分）</span></div>
+            <div class="opt correct"><span class="k">C</span><span>正确选项</span></div>
+            <div class="opt wrong"><span class="k">D</span><span>误选选项</span></div>
+          </div>
+        </div>
+        <div class="card">
+          <h3 style="margin-bottom:12px">题目卡</h3>
+          <div class="comp-row" style="margin-bottom:10px">
+            <span class="tag tag-m4">照护操作</span><span class="tag">判断题</span><span class="diff"><i class="on"></i><i></i><i></i></span>
+          </div>
+          <p style="font-family:var(--font-display);font-weight:700;font-size:15px;margin-bottom:10px">为吞咽困难的老人喂食时，应采取的体位是（　）。</p>
+          <div class="opts-stack">
+            <div class="opt sel"><span class="k">A</span><span>平卧位，头偏向一侧</span></div>
+            <div class="opt"><span class="k">B</span><span>坐位或半卧位 30° 以上</span></div>
+          </div>
+          <div class="explain"><b>解析</b>　示例：喂食宜取坐位或半卧位，防止误吸。依据：养老护理员国家职业技能标准。</div>
+        </div>
+        <div class="card">
+          <h3 style="margin-bottom:12px">进度与反馈</h3>
+          <div class="progress" style="margin-bottom:14px"><i style="width:64%"></i></div>
+          <div class="ring-demo" style="margin-bottom:14px">
+            <svg width="86" height="86" viewBox="0 0 86 86">
+              <circle cx="43" cy="43" r="36" fill="none" stroke="var(--paper-3)" stroke-width="7"></circle>
+              <circle cx="43" cy="43" r="36" fill="none" stroke="var(--pine)" stroke-width="7" stroke-linecap="round" stroke-dasharray="226.2" stroke-dashoffset="81.4"></circle>
+            </svg>
+            <div><div class="t-num" style="font-size:26px">64</div><div class="t-small">正确率 %</div></div>
+          </div>
+          <div class="toast-demo"><span>答对了，已自动移出错题本</span><span class="act">撤销</span></div>
+        </div>
+      </div>
+
+      <div class="grid3" style="margin-top:14px">
+        <div class="card">
+          <h3 style="margin-bottom:10px">确认弹窗</h3>
+          <div class="modal-demo" style="box-shadow:none">
+            <h4>确认交卷？</h4>
+            <p>已作答 36 题，未作答 4 题。未作答的题目将按错误计分。</p>
+            <div class="row"><button class="btn btn-ghost btn-sm">取消</button><button class="btn btn-primary btn-sm">交卷</button></div>
+          </div>
+        </div>
+        <div class="card">
+          <h3 style="margin-bottom:10px">表格</h3>
+          <table class="table">
+            <tr><th>级别</th><th>学历</th><th>年限</th></tr>
+            <tr><td>中级</td><td>相关专业本科</td><td>满 3 年</td></tr>
+            <tr><td>中级</td><td>相关专业大专</td><td>满 5 年</td></tr>
+            <tr><td>中级</td><td>硕士及以上</td><td>满 1 年</td></tr>
+          </table>
+        </div>
+        <div class="card">
+          <h3 style="margin-bottom:10px">引用芯片</h3>
+          <div class="src-chip">依据：《养老服务师职业资格制度暂行规定》· 第十五条</div>
+          <div class="src-chip" style="border-style:solid">查看原文 ↗</div>
+          <p class="t-small" style="margin-top:10px">出处始终以文献脚注形式紧跟解析，不与广告或操作按钮混排。</p>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="sec-head"><span class="idx">06</span><h2>动效</h2><span class="note">内容优先，动效只做状态解释</span></div>
+      <div class="card">
+        <table class="motion-table">
+          <tr><th>场景</th><th>时长</th><th>曲线</th><th>说明</th></tr>
+          <tr><td>悬停 / 按下</td><td><code>150ms</code></td><td><code>--dur-1</code></td><td>按钮上移 1px、边框变色，提供即时触感</td></tr>
+          <tr><td>视图进入 / 抽屉</td><td><code>260–460ms</code></td><td><code>cubic-bezier(.22,.8,.3,1)</code></td><td>淡入 + 上移 10–14px，避免大幅位移</td></tr>
+          <tr><td>答对反馈</td><td><code>460ms</code></td><td><code>spring</code></td><td>选项轻微放大脉冲；答错用 360ms 抖动</td></tr>
+          <tr><td>飘落银杏（首页）</td><td><code>9s</code> 循环</td><td>ease-in-out</td><td>装饰性，可在设置中关闭，尊重 reduced-motion</td></tr>
+        </table>
+        <p class="t-small" style="margin-top:10px">所有动效在 <code>[data-motion="off"]</code> 与 <code>prefers-reduced-motion</code> 下自动降级。</p>
+      </div>
+    </section>
+
+    <section>
+      <div class="sec-head"><span class="idx">07</span><h2>无障碍与对比度</h2><span class="note">按 WCAG 2.1 AA（正文 4.5:1）</span></div>
+      <div class="card">
+        <table class="table contrast-table" id="contrastTable">
+          <thead><tr><th>组合</th><th>对比度</th><th>结论</th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <p class="t-small" style="margin-top:10px">正文最小 14px，题干 16px 起；状态颜色之外始终配合文字标签（如「待巩固」），不以颜色单独传达信息。</p>
+      </div>
+    </section>
+
+    <section>
+      <div class="sec-head"><span class="idx">08</span><h2>图标</h2><span class="note">1.7px 描边 · 圆头端点 · 24 栅格</span></div>
+      <div class="icons-grid">
+        <div class="icon-cell"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg><span>搜索</span></div>
+        <div class="icon-cell"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.6l2.5 5.1 5.6.8-4 4 1 5.6-5.1-2.7-5.1 2.7 1-5.6-4-4 5.6-.8z"/></svg><span>收藏</span></div>
+        <div class="icon-cell"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 10v3.5l2.2 2.2"/><path d="M9.5 2.5h5"/></svg><span>计时</span></div>
+        <div class="icon-cell"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3v17h17"/><path d="M8 16v-4M12.5 16V7.5M17 16v-6.5"/></svg><span>统计</span></div>
+        <div class="icon-cell"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h16l-1.6 11.2a2 2 0 0 1-2 1.8H7.6a2 2 0 0 1-2-1.8L4 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span>组卷篮</span></div>
+        <div class="icon-cell"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h11l3 3v13H5z"/><path d="M9 4v4h6"/><path d="M9 12.5h6M9 16.5h4"/></svg><span>错题本</span></div>
+        <div class="icon-cell"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21c-4 0-6.5-2.6-6.5-6 0-2.6 1.5-4.4 3-6.2 1-1.2 2-2.6 2.4-4.3 2.6 1.6 3.4 3.4 3.2 5.3 1-.6 1.7-1.6 2-2.9 1.6 1.7 2.4 3.8 2.4 6.1 0 4.4-2.5 8-6.5 8z"/></svg><span>连续打卡</span></div>
+        <div class="icon-cell"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21c0-6.5 3.4-10.6 8.8-11.6C20.6 15.7 17.3 19.8 12 21z"/><path d="M12 21c0-6.5-3.4-10.6-8.8-11.6C3.4 15.7 6.7 19.8 12 21z"/><path d="M12 21v-6"/></svg><span>银杏</span></div>
+      </div>
+    </section>
+
+    <section>
+      <div class="sec-head"><span class="idx">09</span><h2>用法边界</h2></div>
+      <div class="do-dont">
+        <div class="card do-card"><h4>推荐</h4><ul>
+          <li>题目解析使用「依据：文件 · 条款」引用芯片，紧跟解析末尾。</li>
+          <li>板块颜色只用于标签、进度与雷达图，不用于正文文字。</li>
+          <li>正确/错误状态同时给出勾叉图标与文字，不只依赖红绿。</li>
+          <li>装饰性银杏叶片 opacity ≤ 0.2，且放在内容层之外。</li>
+        </ul></div>
+        <div class="card dont-card"><h4>避免</h4><ul>
+          <li>大面积高饱和渐变背景、荧光色强调。</li>
+          <li>纯色块按钮配白字但对比度低于 4.5:1。</li>
+          <li>为动画而动画：超过 500ms 的界面过渡、无限循环的主内容动效。</li>
+          <li>在题干中混用多种字体或字号，影响长文阅读。</li>
+        </ul></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="ds-footer">
+    <div class="wrap">
+      <span>松鹤题库 · 设计规范 v1.0 · 2026-11 · 作者 ktboy-舒克</span>
+      <span><a href="../index.html">题库首页</a>　·　<a href="tokens.css">tokens.css</a></span>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      function lum(hex) {
+        const n = hex.replace('#', '');
+        const rgb = [0, 2, 4].map((i) => parseInt(n.slice(i, i + 2), 16) / 255);
+        const lin = rgb.map((c) => (c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4)));
+        return 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2];
+      }
+      function ratio(a, b) {
+        const l1 = lum(a), l2 = lum(b);
+        const hi = Math.max(l1, l2), lo = Math.min(l1, l2);
+        return (hi + 0.05) / (lo + 0.05);
+      }
+      const pairs = [
+        ['正文 / 暖纸', '#222e29', '#f6f1e6'],
+        ['次要文字 / 暖纸', '#4b574f', '#f6f1e6'],
+        ['第三级文字 / 卡片', '#636e67', '#fffdf7'],
+        ['主色文字 / 暖纸', '#1f5c4f', '#f6f1e6'],
+        ['白字 / 松烟青', '#ffffff', '#1f5c4f'],
+        ['白字 / 琥珀按钮底', '#ffffff', '#9c6a15'],
+        ['正确文字 / 正确底', '#2a7047', '#e0efe4'],
+        ['错误文字 / 错误底', '#b23f2c', '#f7e1da'],
+        ['警告文字 / 警告底', '#7d570d', '#f7ecd2'],
+        ['解析文字 / 解析底', '#4b574f', '#fbf3e2'],
+      ];
+      const tbody = document.querySelector('#contrastTable tbody');
+      pairs.forEach(function (p) {
+        const r = ratio(p[1], p[2]);
+        const pass = r >= 4.5;
+        const tr = document.createElement('tr');
+        tr.innerHTML =
+          '<td><span class="pair"><span class="demo" style="background:' + p[2] + ';color:' + p[1] + '">示例文字 Aa</span>' + p[0] + '</span></td>' +
+          '<td style="font-family:var(--font-mono)">' + r.toFixed(2) + ' : 1</td>' +
+          '<td class="' + (pass ? 'aa-pass' : 'aa-fail') + '">' + (pass ? 'AA 通过' : '低于 4.5，需调整') + '</td>';
+        tbody.appendChild(tr);
+      });
+    })();
+  </script>
+</body>
+</html>

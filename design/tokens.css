@@ -1,0 +1,126 @@
+/* ============================================================
+   松鹤题库 · Design Tokens
+   暖纸 × 松烟青 × 银杏黄 —— 为长期阅读与备考场景设计
+   ============================================================ */
+
+:root {
+  color-scheme: light;
+
+  /* ---- 纸张与墨色 ---- */
+  --paper: #f6f1e6;
+  --paper-2: #efe7d5;
+  --paper-3: #e8ddc7;
+  --surface: #fffdf7;
+  --surface-2: #faf5e9;
+  --ink: #222e29;
+  --ink-2: #4b574f;
+  --ink-3: #636e67;
+  --ink-4: #858f87;
+  --line: #e3dac7;
+  --line-2: #d2c5ab;
+  --scrim: rgba(24, 36, 31, 0.42);
+
+  /* ---- 主色：松烟青 ---- */
+  --pine: #1f5c4f;
+  --pine-deep: #123f35;
+  --pine-soft: #e2eee8;
+  --pine-tint: #f0f6f2;
+  --pine-ink: #ffffff;
+
+  /* ---- 强调：银杏黄 ---- */
+  --amber: #b9812a;
+  --amber-deep: #8f6113;
+  --amber-soft: #f7ead0;
+  --amber-tint: #fbf3e2;
+  --amber-ink: #ffffff;
+
+  /* ---- 点缀与语义 ---- */
+  --cinnabar: #b0523a;
+  --cinnabar-soft: #f6e2d9;
+  --blue: #3a6b9c;
+  --blue-soft: #e3ebf4;
+  --violet: #74588f;
+  --violet-soft: #ece5f2;
+  --ok: #2a7047;
+  --ok-soft: #e0efe4;
+  --bad: #b23f2c;
+  --bad-soft: #f7e1da;
+  --warn: #7d570d;
+  --warn-soft: #f7ecd2;
+
+  /* ---- 五大板块 ---- */
+  --m1: var(--pine);
+  --m1-soft: var(--pine-soft);
+  --m2: var(--blue);
+  --m2-soft: var(--blue-soft);
+  --m3: var(--amber);
+  --m3-soft: var(--amber-soft);
+  --m4: var(--cinnabar);
+  --m4-soft: var(--cinnabar-soft);
+  --m5: var(--violet);
+  --m5-soft: var(--violet-soft);
+
+  /* ---- 字体 ---- */
+  --font-display: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STZhongsong", "SimSun", serif;
+  --font-body: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", "Helvetica Neue", sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", "Cascadia Mono", "Consolas", monospace;
+
+  --text-xs: 0.75rem;
+  --text-s: 0.8125rem;
+  --text-m: 0.9375rem;
+  --text-l: 1.0625rem;
+  --text-xl: 1.25rem;
+  --text-2xl: 1.5rem;
+  --text-3xl: 1.875rem;
+  --text-hero: clamp(2rem, 1.2rem + 2.8vw, 3.1rem);
+
+  /* ---- 形状与阴影 ---- */
+  --r-xs: 6px;
+  --r-s: 9px;
+  --r-m: 13px;
+  --r-l: 18px;
+  --r-xl: 24px;
+  --r-full: 999px;
+
+  --sh-1: 0 1px 2px rgba(34, 46, 41, 0.05), 0 2px 8px rgba(34, 46, 41, 0.05);
+  --sh-2: 0 2px 6px rgba(34, 46, 41, 0.07), 0 14px 30px -10px rgba(34, 46, 41, 0.14);
+  --sh-3: 0 6px 16px rgba(18, 63, 53, 0.1), 0 30px 70px -20px rgba(18, 63, 53, 0.3);
+  --shadow-focus: 0 0 0 3px rgba(185, 129, 42, 0.35);
+
+  /* ---- 结构 ---- */
+  --nav-h: 64px;
+  --content: 1180px;
+  --gap: clamp(16px, 2.2vw, 28px);
+
+  /* ---- 动效 ---- */
+  --dur-1: 150ms;
+  --dur-2: 260ms;
+  --dur-3: 460ms;
+  --ease-out: cubic-bezier(0.22, 0.8, 0.3, 1);
+  --ease-spring: cubic-bezier(0.34, 1.45, 0.5, 1);
+}
+
+/* 字号档位（设置页切换） */
+html[data-font="md"] { font-size: 16px; }
+html[data-font="lg"] { font-size: 17.5px; }
+html[data-font="xl"] { font-size: 19px; }
+
+/* 减弱动效（系统偏好或设置切换） */
+html[data-motion="off"] *,
+html[data-motion="off"] *::before,
+html[data-motion="off"] *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+  scroll-behavior: auto !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
